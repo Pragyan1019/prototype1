@@ -36,7 +36,7 @@ The sitemap, robots file, canonical link and share image all use it.
 
 ## Animation
 
-- **three.js** draws the hero particles (`lib/particles.ts`). It loads after the page is readable, and the text never waits for it.
+- **three.js** draws the hero particles (`lib/particles.ts`). It loads after the page is readable, and the text never waits for it. It also draws the fine dust behind the testimonials (`lib/halo.ts`).
 - **D3** runs the four service scenes from one clock (`lib/timeline.ts`) and the testimonials, which move on by themselves.
 - **Lenis** smooths the page scroll (`lib/scroll.ts`), and `components/Stagger.tsx` brings the case studies in one after another.
 - Animations only run while they are on screen, and stay still for people who ask their device for less motion.

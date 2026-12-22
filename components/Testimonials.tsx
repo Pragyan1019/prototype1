@@ -5,7 +5,7 @@ import { interpolateNumber, piecewise } from 'd3-interpolate';
 import { timer } from 'd3-timer';
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
-import VoiceWave from './VoiceWave';
+import TestimonialHalo from './TestimonialHalo';
 import { quotes } from '@/content/site';
 import { prefersStill, watch } from '@/lib/motion';
 
@@ -69,8 +69,12 @@ export default function Testimonials() {
     const t = timer((ms) => {
       const k = Math.min(1, ms / (by === 'page' ? 1200 : 750));
       place(move(by === 'page' ? easeCubicInOut(k) : easeCubicOut(k)));
-      if (k === 1) t.stop();
+      if (k < 1) return;
+      t.stop();
+      stage.current?.classList.remove('gliding');
     });
+    // the arrows step aside while the cards pass under them
+    stage.current?.classList.toggle('gliding', by === 'page');
     return () => t.stop();
   }, [turn, by]);
 
@@ -78,7 +82,6 @@ export default function Testimonials() {
   const front = ((turn % N) + N) % N;
   return (
     <section className="tqs" aria-label="What clients say" aria-roledescription="carousel">
-      <VoiceWave voice={turn} />
       <div className="split sec-head tq-head">
         <h2 className="sec-h">What clients say</h2>
         <p aria-live={by === 'visitor' ? 'polite' : 'off'}>
@@ -93,6 +96,7 @@ export default function Testimonials() {
         onFocus={(e) => e.target.matches(':focus-visible') && setHeld(true)}
         onBlur={() => setHeld(false)}
       >
+        <TestimonialHalo turn={turn} at={at} />
         {quotes.map((q, i) => (
           <figure key={q.name} className={i === front ? 'tq on' : 'tq'} aria-hidden={i !== front} ref={(el) => void (cards.current[i] = el)} style={pose(i, 0)}>
             <svg viewBox="0 0 32 24" width="32" height="24" aria-hidden="true" style={{ color: i === front ? TONES[i % 4][0] : undefined }}>
