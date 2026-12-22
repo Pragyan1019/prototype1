@@ -1,0 +1,38 @@
+export const services = [
+  {
+    tag: 'AI agents',
+    title: 'Hand the repeat work',
+    accent: 'to an AI agent',
+    body: 'It reads the request, checks your systems and writes the reply. Your team signs off on the big calls.',
+    proof: ['$5M+ a year', 'added for an e-commerce marketplace by our recommendation engine.'],
+    cta: 'Build my agent',
+    more: { label: 'See case studies', href: '#work' },
+  },
+  {
+    tag: 'Apps',
+    title: 'From first sketch',
+    accent: 'to the app store',
+    body: 'One team designs, builds and runs your web, iOS and Android apps. You always know who to call.',
+    proof: ['15% cheaper to run:', 'the new platform we built for a U.S. security business.'],
+    cta: 'Plan my app',
+    more: { label: 'See case studies', href: '#work' },
+  },
+  {
+    tag: 'Data',
+    title: 'One set of numbers',
+    accent: 'everyone trusts',
+    body: 'We pull your spreadsheets, apps and databases into one clean source. Reports are ready by morning.',
+    proof: ['One source of truth', 'for a real estate group’s leases, rent and accounting.'],
+    cta: 'Clean up my data',
+    more: { label: 'See Data2Insights', href: '#product' },
+  },
+  {
+    tag: 'Engineers',
+    title: 'Short on engineers?',
+    accent: 'Borrow ours',
+    body: 'They join your standups, work in your code and ship in the first week. You set the priorities.',
+    proof: ['250+ engineers', 'in four time zones.'],
+    cta: 'Add engineers',
+    more: { label: 'See case studies', href: '#work' },
+  },
+];
