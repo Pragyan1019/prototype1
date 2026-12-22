@@ -1,18 +1,20 @@
 'use client';
 
-import { easeCubicOut } from 'd3-ease';
+import { easeCubicInOut, easeCubicOut } from 'd3-ease';
 import { interpolateNumber, piecewise } from 'd3-interpolate';
 import { timer } from 'd3-timer';
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
+import VoiceWave from './VoiceWave';
 import { quotes } from '@/content/site';
-import { prefersStill } from '@/lib/motion';
+import { prefersStill, watch } from '@/lib/motion';
 
 const N = quotes.length;
+const REST = 3400; // ms each person keeps the front
 const FAR = 2.5; // where a card wraps round to the other side, out of sight
 const x = piecewise(interpolateNumber, [0, 390, 700, 960]);
 const scale = piecewise(interpolateNumber, [1, 0.86, 0.74, 0.62]);
-const opacity = piecewise(interpolateNumber, [1, 0.85, 0.7, 0.55, 0.4, 0]);
+const opacity = piecewise(interpolateNumber, [1, 1, 1, 1, 1, 0]);
 
 const TONES = [
   ['#5677e1', 'linear-gradient(160deg,#6f8bea,#3f5fcf)'],
@@ -38,9 +40,22 @@ const pose = (i: number, at: number) => {
 };
 
 export default function Testimonials() {
-  const [turn, setTurn] = useState(0);
+  // `by` is who asked for the move: the page itself, or the visitor
+  const [{ turn, by }, setMove] = useState<{ turn: number; by: 'page' | 'visitor' }>({ turn: 0, by: 'page' });
+  const [seen, setSeen] = useState(false);
+  const [held, setHeld] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLElement | null)[]>([]);
   const at = useRef(0);
+
+  useEffect(() => watch(stage.current!, setSeen, { threshold: 0.35 }), []);
+
+  // It moves on by itself while it is on screen and nobody is pointing at it or tabbing through it.
+  useEffect(() => {
+    if (!seen || held || prefersStill()) return;
+    const t = setTimeout(() => setMove({ turn: turn + 1, by: 'page' }), REST);
+    return () => clearTimeout(t);
+  }, [turn, seen, held]);
 
   useEffect(() => {
     const from = at.current;
@@ -52,23 +67,32 @@ export default function Testimonials() {
     if (prefersStill()) return place(turn);
     const move = interpolateNumber(from, turn);
     const t = timer((ms) => {
-      const k = Math.min(1, ms / 750);
-      place(move(easeCubicOut(k)));
+      const k = Math.min(1, ms / (by === 'page' ? 1200 : 750));
+      place(move(by === 'page' ? easeCubicInOut(k) : easeCubicOut(k)));
       if (k === 1) t.stop();
     });
     return () => t.stop();
-  }, [turn]);
+  }, [turn, by]);
 
+  const step = (n: number) => setMove({ turn: turn + n, by: 'visitor' });
   const front = ((turn % N) + N) % N;
   return (
     <section className="tqs" aria-label="What clients say" aria-roledescription="carousel">
+      <VoiceWave voice={turn} />
       <div className="split sec-head tq-head">
         <h2 className="sec-h">What clients say</h2>
-        <p aria-live="polite">
+        <p aria-live={by === 'visitor' ? 'polite' : 'off'}>
           {front + 1} of {N}
         </p>
       </div>
-      <div className="tq-stage">
+      <div
+        className="tq-stage"
+        ref={stage}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
+        onPointerLeave={() => setHeld(false)}
+        onFocus={(e) => e.target.matches(':focus-visible') && setHeld(true)}
+        onBlur={() => setHeld(false)}
+      >
         {quotes.map((q, i) => (
           <figure key={q.name} className={i === front ? 'tq on' : 'tq'} aria-hidden={i !== front} ref={(el) => void (cards.current[i] = el)} style={pose(i, 0)}>
             <svg viewBox="0 0 32 24" width="32" height="24" aria-hidden="true" style={{ color: i === front ? TONES[i % 4][0] : undefined }}>
@@ -89,10 +113,10 @@ export default function Testimonials() {
             </figcaption>
           </figure>
         ))}
-        <button type="button" className="tq-btn tq-prev" onClick={() => setTurn(turn - 1)} aria-label="Previous testimonial">
+        <button type="button" className="tq-btn tq-prev" onClick={() => step(-1)} aria-label="Previous testimonial">
           <Icon name="chevronLeft" size={16} stroke={1.8} />
         </button>
-        <button type="button" className="tq-btn tq-next" onClick={() => setTurn(turn + 1)} aria-label="Next testimonial">
+        <button type="button" className="tq-btn tq-next" onClick={() => step(1)} aria-label="Next testimonial">
           <Icon name="chevronRight" size={16} stroke={1.8} />
         </button>
       </div>

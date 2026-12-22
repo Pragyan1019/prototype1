@@ -92,7 +92,7 @@ export default function Nav() {
           </button>
         </div>
         {open && (
-          <div className="menu" id="site-menu">
+          <div className="menu" id="site-menu" data-lenis-prevent>
             <div className="menu-cols">
               <div className="menu-pitch">
                 <p className="menu-title">Bring us the problem. Leave with software that runs.</p>

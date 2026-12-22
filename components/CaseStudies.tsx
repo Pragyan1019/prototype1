@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Icon from './Icon';
+import Stagger from './Stagger';
 import { allCases, cases, type CaseStudy } from '@/content/site';
 
 // One cover recipe: fine vertical ribs and a light streak over a gradient that always passes through the brand blue.
@@ -18,7 +19,7 @@ export default function CaseStudies() {
             All case studies
           </a>
         </div>
-        <div className="work-grid">
+        <Stagger className="work-grid">
           {cases.map((c) => (
             <article key={c.client} className="cs-card">
               <div className="cs-cover" style={{ background: cover(c.cover) }}>
@@ -50,7 +51,7 @@ export default function CaseStudies() {
               </a>
             </article>
           ))}
-        </div>
+        </Stagger>
       </div>
     </section>
   );

@@ -1,16 +1,14 @@
 'use client';
 
 import { easePolyOut } from 'd3-ease';
-import { interpolateNumber } from 'd3-interpolate';
-import { timer, type Timer } from 'd3-timer';
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
 import { productUrl } from '@/content/site';
 import { prefersStill, watch } from '@/lib/motion';
+import { glideTo, isJumping } from '@/lib/scroll';
 
 const COPY = 'Data2Insights is our own product. Ask your data in plain English, get the chart, and see the tables behind every answer.';
-const SCROLL_KEYS = [' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'];
-const GLIDE_MS = 950;
+const GLIDE = 0.95; // seconds
 const easeOut = easePolyOut.exponent(4);
 
 /**
@@ -32,7 +30,6 @@ export default function Product() {
     const still = prefersStill();
     const words = Array.from(p.querySelectorAll<HTMLElement>('.w'));
     let pinned = false;
-    let gliding: Timer | null = null;
     let lastY = window.scrollY;
     let shown = -1;
     let frame = 0;
@@ -42,30 +39,6 @@ export default function Product() {
       t.classList.toggle('pin', pinned);
       p.classList.toggle('rv', pinned);
       if (!pinned) c.classList.add('in');
-    };
-    const hold = (e: Event) => {
-      if (gliding) e.preventDefault();
-    };
-    const holdKey = (e: KeyboardEvent) => {
-      if (gliding && SCROLL_KEYS.includes(e.key)) e.preventDefault();
-    };
-    const release = () => {
-      gliding?.stop();
-      gliding = null;
-      window.removeEventListener('wheel', hold);
-      window.removeEventListener('touchmove', hold);
-      window.removeEventListener('keydown', holdKey);
-    };
-    const glide = (from: number, to: number) => {
-      const y = interpolateNumber(from, to);
-      window.addEventListener('wheel', hold, { passive: false });
-      window.addEventListener('touchmove', hold, { passive: false });
-      window.addEventListener('keydown', holdKey);
-      gliding = timer((ms) => {
-        const k = Math.min(1, ms / GLIDE_MS);
-        window.scrollTo({ top: y(easeOut(k)), behavior: 'instant' });
-        if (k === 1) release();
-      });
     };
     const paint = () => {
       frame = 0;
@@ -79,7 +52,7 @@ export default function Product() {
       if (top > vh) c.classList.remove('in');
       else if (!c.classList.contains('in') && top < vh * 0.82) {
         c.classList.add('in');
-        if (down && !gliding && top > rest + 12) glide(y, y + top - rest);
+        if (down && !isJumping() && top > rest + 12) glideTo(y + top - rest, GLIDE, easeOut);
       }
       const filled = Math.min(1, Math.max(0, (vh * 0.72 - p.getBoundingClientRect().top) / (vh * 0.55)));
       const n = Math.round(filled * words.length);
@@ -104,7 +77,6 @@ export default function Product() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       cancelAnimationFrame(frame);
-      release();
       unwatch();
     };
   }, []);
